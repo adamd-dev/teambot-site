@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<meta name="robots" content="noindex">
+<title>TeamBot Instagram sign-in</title>
+<style>
+  :root { color-scheme: light dark; }
+  body { margin: 0; padding: 48px 16px; font: 16px/1.5 system-ui, sans-serif; background: Canvas; color: CanvasText; }
+  main { max-width: 520px; margin: 0 auto; }
+  a { color: LinkText; }
+</style>
+</head>
+<body>
+<main>
+  <h1>Back to TeamBot</h1>
+  <p id="status">Sending the Instagram answer to TeamBot on this computer…</p>
+  <p><a id="manual" href="#">Continue if nothing happens</a></p>
+</main>
+<script>
+  // Instagram only accepts an HTTPS redirect address, so its answer lands here and goes on to the TeamBot app
+  // waiting on this same computer. Only the sign-in fields are passed on, and only to 127.0.0.1.
+  (function () {
+    var answer = new URLSearchParams(location.search);
+    var kept = new URLSearchParams();
+    ["code", "state", "error", "error_reason", "error_description"].forEach(function (name) {
+      if (answer.has(name)) kept.set(name, answer.get(name));
+    });
+    var target = "http://127.0.0.1:8796/instagram/callback/?" + kept.toString();
+    document.getElementById("manual").href = target;
+    if (!kept.has("state")) {
+      document.getElementById("status").textContent = "This page only works during a TeamBot sign-in.";
+      return;
+    }
+    history.replaceState(null, "", location.pathname);
+    location.replace(target);
+  })();
+</script>
+</body>
+</html>
